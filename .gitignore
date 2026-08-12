@@ -7,3 +7,6 @@ dist/
 
 *.egg-info
 MANIFEST
+
+.envrc
+.direnv

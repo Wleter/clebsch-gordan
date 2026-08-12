@@ -26,7 +26,7 @@ lazy_static::lazy_static!(
     );
 );
 
-// cache up to that many wigner_3j symbols in a LRU cache with 20_000 entries.
+// cache up to that many wigner_6j symbols in a LRU cache with 20_000 entries.
 const WIGNER_6J_CACHE_SIZE: usize = 20_000;
 
 type Wigner6jCacheKey = (u32, u32, u32, u32, u32, u32);

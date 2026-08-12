@@ -28,6 +28,7 @@ macro_rules! impl_half_integers {
 
             impl $name {
                 pub fn new(value: f64) -> Self {
+                    assert!((2.0 * value).fract() == 0.0, "{value} is not a half-integer");
                     Self {
                         doubled: (2.0 * value) as $underlying
                     }
@@ -223,6 +224,13 @@ mod test {
         assert!((spin1 + spin2.into()).double_value() == 9);
 
         assert!(spin1 == 3);
+    }
+
+    #[test]
+    #[should_panic]
+    fn test_wrong_input() {
+        let _spin = HalfU32::new(1.4);
+        let _spin = HalfI32::new(-3.2);
     }
 
     #[test]

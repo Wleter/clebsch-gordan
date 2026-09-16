@@ -12,7 +12,11 @@ macro_rules! impl_half_integers {
                 where
                     S: serde::Serializer,
                 {
-                    serializer.serialize_f64(self.value())
+                    if self.doubled & 1 == 0 {
+                        serializer.serialize_i32(self.doubled as i32 / 2)
+                    } else {
+                        serializer.serialize_f64(self.value())
+                    }
                 }
             }
 
@@ -22,7 +26,7 @@ macro_rules! impl_half_integers {
                 where
                     D: serde::Deserializer<'de>,
                 {
-                    deserializer.deserialize_f64(HalfVisit).map($name::new)
+                    deserializer.deserialize_any(HalfVisit).map($name::new)
                 }
             }
 
@@ -186,7 +190,7 @@ impl<'de> serde::de::Visitor<'de> for HalfVisit {
     type Value = f64;
 
     fn expecting(&self, formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
-        formatter.write_str("Expecting f64")
+        formatter.write_str("Expecting half-integer i.e. 0, 0.5, 1, 1.5")
     }
 
     fn visit_f64<E>(self, v: f64) -> Result<Self::Value, E>
@@ -194,6 +198,20 @@ impl<'de> serde::de::Visitor<'de> for HalfVisit {
             E: serde::de::Error, 
     {
         Ok(v)
+    }
+
+    fn visit_i64<E>(self, v: i64) -> Result<Self::Value, E>
+    where
+        E: serde::de::Error,
+    {
+        Ok(v as f64)
+    }
+
+    fn visit_u64<E>(self, v: u64) -> Result<Self::Value, E>
+    where
+        E: serde::de::Error,
+    {
+        Ok(v as f64)
     }
 }
 
@@ -241,6 +259,13 @@ mod test {
         assert_eq!(ser, format!("1.5"));
         
         let deser: HalfU32 = serde_json::from_str(&ser).unwrap();
+        assert_eq!(spin, deser);
+
+        let spin = HalfI32::new(-1.0);
+        let ser = serde_json::to_string(&spin).unwrap();
+        assert_eq!(ser, format!("-1"));
+        
+        let deser: HalfI32 = serde_json::from_str(&ser).unwrap();
         assert_eq!(spin, deser);
     }
 }

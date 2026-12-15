@@ -54,23 +54,14 @@ pub fn wigner_3j(j1: HalfU32, j2: HalfU32, j3: HalfU32, m1: HalfI32, m2: HalfI32
     let dm2 = m2.double_value();
     let dm3 = m3.double_value();
 
-    if dm1.unsigned_abs() > dj1 {
-        return 0.0;
-    } else if dm2.unsigned_abs() > dj2 {
-        return 0.0;
-    } else if dm3.unsigned_abs() > dj3 {
-        return 0.0;
-    }
-
-    if (dj1 & 1 == 0) ^ (dm1 & 1 == 0) {
-        return 0.0;
-    } else if (dj2 & 1 == 0) ^ (dm2 & 1 == 0) {
-        return 0.0;
-    } else if (dj3 & 1 == 0) ^ (dm3 & 1 == 0) {
-        return 0.0;
-    }
-
-    if (dj1 + dj2 + dj3) & 1 == 1 {
+    if dm1.unsigned_abs() > dj1
+        || dm2.unsigned_abs() > dj2
+        || dm3.unsigned_abs() > dj3
+        || ((dj1 & 1 == 0) ^ (dm1 & 1 == 0))
+        ||((dj2 & 1 == 0) ^ (dm2 & 1 == 0))
+        || ((dj3 & 1 == 0) ^ (dm3 & 1 == 0))
+        || (dj1 + dj2 + dj3) & 1 == 1
+    {
         return 0.0;
     }
 
@@ -139,7 +130,7 @@ pub fn wigner_3j(j1: HalfU32, j2: HalfU32, j3: HalfU32, m1: HalfI32, m2: HalfI32
         cache.put((alpha1, alpha2, beta1, beta2, beta3), result);
     }
 
-    return sign * result;
+    sign * result
 }
 
 /// Compute the Clebsch-Gordan coefficient <j1 m1 ; j2 m2 | j3 m3> using their
@@ -154,9 +145,9 @@ pub fn clebsch_gordan(j1: HalfU32, m1: HalfI32, j2: HalfU32, m2: HalfI32, j3: Ha
 
     let sign_criterion: HalfI32 = m3 + j1.into() - j2.into();
     if (sign_criterion.double_value() / 2) & 1 == 1 {
-        return -w3j;
+        -w3j
     } else {
-        return w3j;
+        w3j
     }
 }
 
@@ -170,10 +161,10 @@ pub fn wigner_6j(j1: HalfU32, j2: HalfU32, j3: HalfU32, j4: HalfU32, j5: HalfU32
     let dj5 = j5.double_value();
     let dj6 = j6.double_value();
 
-    if !triangle_condition(dj1, dj2, dj3) 
+    if !triangle_condition(dj1, dj2, dj3)
         || !triangle_condition(dj1, dj5, dj6)
         || !triangle_condition(dj4, dj2, dj6)
-        || !triangle_condition(dj4, dj5, dj3) 
+        || !triangle_condition(dj4, dj5, dj3)
     {
         return 0.0;
     }
@@ -245,14 +236,14 @@ pub fn wigner_9j(j123: [HalfU32; 3], j456: [HalfU32; 3], j789: [HalfU32; 3]) -> 
         || !triangle_condition(dj3, dj6, dj9)
         || !triangle_condition(dj1, dj2, dj3)
         || !triangle_condition(dj4, dj5, dj6)
-        || !triangle_condition(dj7, dj8, dj9) 
+        || !triangle_condition(dj7, dj8, dj9)
     {
         return 0.
     }
 
     if dj9 == 0 {
-        return (-1f64).powi((dj2 + dj3 + dj4 + dj7) as i32/ 2) 
-            / f64::sqrt(((dj3 + 1) * (dj7 + 1)) as f64) 
+        return (-1f64).powi((dj2 + dj3 + dj4 + dj7) as i32/ 2)
+            / f64::sqrt(((dj3 + 1) * (dj7 + 1)) as f64)
             * wigner_6j(j1, j2, j3, j5, j4, j7)
     }
 
@@ -287,23 +278,23 @@ pub fn wigner_9j(j123: [HalfU32; 3], j456: [HalfU32; 3], j789: [HalfU32; 3]) -> 
 
 /// check the triangle condition on j1, j2, j3, i.e. `|j1 - j2| <= j3 <= j1 + j2`
 fn triangle_condition(dj1: u32, dj2: u32, dj3: u32) -> bool {
-    return (dj3 <= dj1 + dj2) && (dj1 <= dj2 + dj3) && (dj2 <= dj3 + dj1) && (dj1 + dj2 + dj3) % 2 == 0;
+    (dj3 <= dj1 + dj2) && (dj1 <= dj2 + dj3) && (dj2 <= dj3 + dj1) && (dj1 + dj2 + dj3).is_multiple_of(2)
 }
 
 // reorder j1/m1, j2/m2, j3/m3 such that j1 >= j2 >= j3 and m1 >= 0 or m1 == 0 && m2 >= 0
 fn reorder3j(dj1: u32, dj2: u32, dj3: u32, dm1: i32, dm2: i32, dm3: i32, mut sign: f64) -> (u32, u32, u32, i32, i32, i32, f64) {
     if dj1 < dj2 {
-        return reorder3j(dj2, dj1, dj3, dm2, dm1, dm3, -sign);
+        reorder3j(dj2, dj1, dj3, dm2, dm1, dm3, -sign)
     } else if dj2 < dj3 {
-        return reorder3j(dj1, dj3, dj2, dm1, dm3, dm2, -sign);
+        reorder3j(dj1, dj3, dj2, dm1, dm3, dm2, -sign)
     } else if dm1 < 0 || (dm1 == 0 && dm2 < 0) {
-        return reorder3j(dj1, dj2, dj3, -dm1, -dm2, -dm3, -sign);
+        reorder3j(dj1, dj2, dj3, -dm1, -dm2, -dm3, -sign)
     } else {
         // sign doesn't matter if total J = j1 + j2 + j3 is even
-        if (dj1 + dj2 + dj3) % 4 == 0 {
+        if (dj1 + dj2 + dj3).is_multiple_of(4) {
             sign = 1.0;
         }
-        return (dj1, dj2, dj3, dm1, dm2, dm3, sign);
+        (dj1, dj2, dj3, dm1, dm2, dm3, sign)
     }
 }
 
@@ -319,7 +310,7 @@ fn reorder6j(b1: u32, b2: u32, b3: u32, a1: u32, a2: u32, a3: u32, a4: u32) -> (
     } else if a3 < a4 {
         reorder6j(b1, b2, b3, a1, a2, a4, a3)
     } else {
-        return (b1, b2, b3, a1, a2, a3, a4)
+        (b1, b2, b3, a1, a2, a3, a4)
     }
 }
 
@@ -353,7 +344,7 @@ fn triangle_coefficient(dj1: u32, dj2: u32, dj3: u32) -> Rational {
 
     let mut result = Rational::new(numerator, denominator);
     result.simplify();
-    return result;
+    result
 }
 
 fn max(a: i32, b: i32, c: i32) -> i32 {
@@ -417,7 +408,7 @@ fn compute_3j_series(total_j: u32, beta1: i32, beta2: i32, beta3: i32, alpha1: i
         numerator
     };
 
-    return (numerator, denominator);
+    (numerator, denominator)
 }
 
 fn compute_6j_series(b1: i32, b2: i32, b3: i32, a1: i32, a2: i32, a3: i32, a4: i32) -> (BigInt, PrimeFactorization) {
@@ -442,7 +433,7 @@ fn compute_6j_series(b1: i32, b2: i32, b3: i32, a1: i32, a2: i32, a3: i32, a4: i
 
         debug_assert!((k - a3) >= 0);
         denominator *= factorial((k - a3) as u32);
-        
+
         debug_assert!((k - a4) >= 0);
         denominator *= factorial((k - a4) as u32);
 
@@ -465,7 +456,7 @@ fn compute_6j_series(b1: i32, b2: i32, b3: i32, a1: i32, a2: i32, a3: i32, a4: i
         numerator += num.as_bigint();
     }
 
-    return (numerator, denominator);
+    (numerator, denominator)
 }
 
 /// Given a list of numerators and denominators, compute the common denominator
@@ -491,7 +482,7 @@ fn common_denominator(
         *num /= den;
     }
 
-    return denominator;
+    denominator
 }
 
 #[cfg(test)]
@@ -504,39 +495,39 @@ mod tests {
     fn test_wigner3j() {
         // checked against sympy
         assert_ulps_eq!(
-            wigner_3j(hu32!(2), hu32!(6), hu32!(4), 
-                      hi32!(0), hi32!(0), hi32!(2)), 
+            wigner_3j(hu32!(2), hu32!(6), hu32!(4),
+                      hi32!(0), hi32!(0), hi32!(2)),
             0.0
         );
         assert_ulps_eq!(
-            wigner_3j(hu32!(2), hu32!(6), hu32!(4), 
-                      hi32!(0), hi32!(0), hi32!(0)), 
+            wigner_3j(hu32!(2), hu32!(6), hu32!(4),
+                      hi32!(0), hi32!(0), hi32!(0)),
             f64::sqrt(715.0) / 143.0
         );
         assert_ulps_eq!(
-            wigner_3j(hu32!(5), hu32!(3), hu32!(2), 
-                      hi32!(-3), hi32!(3), hi32!(0)), 
+            wigner_3j(hu32!(5), hu32!(3), hu32!(2),
+                      hi32!(-3), hi32!(3), hi32!(0)),
             f64::sqrt(330.0) / 165.0
         );
         assert_ulps_eq!(
-            wigner_3j(hu32!(5), hu32!(3), hu32!(2), 
-                      hi32!(-2), hi32!(3), hi32!(-1)), 
+            wigner_3j(hu32!(5), hu32!(3), hu32!(2),
+                      hi32!(-2), hi32!(3), hi32!(-1)),
             -f64::sqrt(330.0) / 330.0
         );
         assert_ulps_eq!(
-            wigner_3j(hu32!(100), hu32!(100), hu32!(100), 
-                      hi32!(100), hi32!(-100), hi32!(0)), 
+            wigner_3j(hu32!(100), hu32!(100), hu32!(100),
+                      hi32!(100), hi32!(-100), hi32!(0)),
             2.689688852311291e-13
         );
         assert_ulps_eq!(
-            wigner_3j(hu32!(0), hu32!(1), hu32!(1), 
+            wigner_3j(hu32!(0), hu32!(1), hu32!(1),
                       hi32!(0), hi32!(0), hi32!(0)),
             -0.5773502691896257
         );
         // https://github.com/Luthaf/wigners/issues/7
         assert_ulps_eq!(
-            wigner_3j(hu32!(100), hu32!(300), hu32!(285), 
-                      hi32!(2), hi32!(-2), hi32!(0)), 
+            wigner_3j(hu32!(100), hu32!(300), hu32!(285),
+                      hi32!(2), hi32!(-2), hi32!(0)),
             0.001979165708981953
         );
     }
@@ -545,64 +536,64 @@ mod tests {
     fn test_clebsch_gordan() {
         // checked against sympy
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(2), hi32!(0), 
-                           hu32!(6), hi32!(0), 
-                           hu32!(4), hi32!(1)), 
+            clebsch_gordan(hu32!(2), hi32!(0),
+                           hu32!(6), hi32!(0),
+                           hu32!(4), hi32!(1)),
             0.0
         );
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(1), hi32!(1), 
-                           hu32!(1), hi32!(1), 
-                           hu32!(2), hi32!(2)), 
+            clebsch_gordan(hu32!(1), hi32!(1),
+                           hu32!(1), hi32!(1),
+                           hu32!(2), hi32!(2)),
             1.0
         );
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(2), hi32!(2), 
-                           hu32!(1), hi32!(-1), 
-                           hu32!(3), hi32!(1)), 
+            clebsch_gordan(hu32!(2), hi32!(2),
+                           hu32!(1), hi32!(-1),
+                           hu32!(3), hi32!(1)),
             f64::sqrt(1.0 / 15.0)
         );
         // half spins
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(1/2), hi32!(1/2), 
-                           hu32!(1/2), hi32!(-1/2), 
-                           hu32!(1), hi32!(0)), 
+            clebsch_gordan(hu32!(1/2), hi32!(1/2),
+                           hu32!(1/2), hi32!(-1/2),
+                           hu32!(1), hi32!(0)),
             f64::sqrt(0.5)
         );
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(1/2), hi32!(1/2), 
-                           hu32!(1/2), hi32!(-1/2), 
-                           hu32!(0), hi32!(0)), 
+            clebsch_gordan(hu32!(1/2), hi32!(1/2),
+                           hu32!(1/2), hi32!(-1/2),
+                           hu32!(0), hi32!(0)),
             f64::sqrt(0.5)
         );
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(1/2), hi32!(-1/2), 
-                           hu32!(1/2), hi32!(1/2), 
-                           hu32!(1), hi32!(0)), 
+            clebsch_gordan(hu32!(1/2), hi32!(-1/2),
+                           hu32!(1/2), hi32!(1/2),
+                           hu32!(1), hi32!(0)),
             f64::sqrt(0.5)
         );
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(1/2), hi32!(-1/2), 
-                           hu32!(1/2), hi32!(1/2), 
-                           hu32!(0), hi32!(0)), 
+            clebsch_gordan(hu32!(1/2), hi32!(-1/2),
+                           hu32!(1/2), hi32!(1/2),
+                           hu32!(0), hi32!(0)),
             -f64::sqrt(0.5)
         );
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(5/2), hi32!(3/2), 
-                           hu32!(2), hi32!(1), 
-                           hu32!(5/2), hi32!(5/2)), 
+            clebsch_gordan(hu32!(5/2), hi32!(3/2),
+                           hu32!(2), hi32!(1),
+                           hu32!(5/2), hi32!(5/2)),
             -f64::sqrt(3. / 7.)
         );
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(5/2), hi32!(3/2), 
-                           hu32!(3/2), hi32!(1/2), 
-                           hu32!(3), hi32!(2)), 
+            clebsch_gordan(hu32!(5/2), hi32!(3/2),
+                           hu32!(3/2), hi32!(1/2),
+                           hu32!(3), hi32!(2)),
             f64::sqrt(1. / 12.)
         );
         assert_ulps_eq!(
-            clebsch_gordan(hu32!(5/2), hi32!(3/2), 
-                           hu32!(3/2), hi32!(1/2), 
-                           hu32!(2), hi32!(2)), 
+            clebsch_gordan(hu32!(5/2), hi32!(3/2),
+                           hu32!(3/2), hi32!(1/2),
+                           hu32!(2), hi32!(2)),
             -f64::sqrt(8. / 21.)
         );
     }
@@ -610,38 +601,38 @@ mod tests {
     #[test]
     fn test_wigner6j() {
         assert_ulps_eq!(
-            wigner_6j(hu32!(1), hu32!(1), hu32!(1), 
-                      hu32!(1), hu32!(1), hu32!(1)), 
+            wigner_6j(hu32!(1), hu32!(1), hu32!(1),
+                      hu32!(1), hu32!(1), hu32!(1)),
             1. / 6.
         );
         assert_ulps_eq!(
-            wigner_6j(hu32!(1), hu32!(2), hu32!(3), 
-                      hu32!(3), hu32!(2), hu32!(1)), 
+            wigner_6j(hu32!(1), hu32!(2), hu32!(3),
+                      hu32!(3), hu32!(2), hu32!(1)),
             f64::sqrt(14.) / 35.
         );
         assert_ulps_eq!(
-            wigner_6j(hu32!(3), hu32!(3), hu32!(3), 
-                      hu32!(3), hu32!(3), hu32!(3)), 
+            wigner_6j(hu32!(3), hu32!(3), hu32!(3),
+                      hu32!(3), hu32!(3), hu32!(3)),
             -1. / 14.
         );
         assert_ulps_eq!(
-            wigner_6j(hu32!(5), hu32!(5), hu32!(5), 
-                      hu32!(5), hu32!(5), hu32!(5)), 
+            wigner_6j(hu32!(5), hu32!(5), hu32!(5),
+                      hu32!(5), hu32!(5), hu32!(5)),
             1. / 52.
         );
         assert_ulps_eq!(
-            wigner_6j(hu32!(8), hu32!(8), hu32!(8), 
-                      hu32!(8), hu32!(8), hu32!(8)), 
+            wigner_6j(hu32!(8), hu32!(8), hu32!(8),
+                      hu32!(8), hu32!(8), hu32!(8)),
             -0.01265208072315355
         );
         assert_ulps_eq!(
-            wigner_6j(hu32!(64), hu32!(10), hu32!(64), 
-                      hu32!(64), hu32!(0), hu32!(64)), 
+            wigner_6j(hu32!(64), hu32!(10), hu32!(64),
+                      hu32!(64), hu32!(0), hu32!(64)),
             1. / 129.
         );
         assert_ulps_eq!(
-            wigner_6j(hu32!(1/2), hu32!(1), hu32!(1/2), 
-                      hu32!(1/2), hu32!(0), hu32!(1/2)), 
+            wigner_6j(hu32!(1/2), hu32!(1), hu32!(1/2),
+                      hu32!(1/2), hu32!(0), hu32!(1/2)),
             0.5
         );
     }
@@ -649,27 +640,27 @@ mod tests {
     #[test]
     fn test_wigner9j() {
         assert_ulps_eq!(
-            wigner_9j([hu32!(5), hu32!(1/2), hu32!(9/2)], 
+            wigner_9j([hu32!(5), hu32!(1/2), hu32!(9/2)],
                       [hu32!(5), hu32!(1/2), hu32!(11/2)],
-                      [hu32!(9), hu32!(1), hu32!(10)]), 
+                      [hu32!(9), hu32!(1), hu32!(10)]),
             2.577867603707275e-3
         );
         assert_ulps_eq!(
-            wigner_9j([hu32!(100), hu32!(80), hu32!(50)], 
+            wigner_9j([hu32!(100), hu32!(80), hu32!(50)],
                       [hu32!(50), hu32!(100), hu32!(70)],
-                      [hu32!(60), hu32!(50), hu32!(100)]), 
+                      [hu32!(60), hu32!(50), hu32!(100)]),
             1.055977979475188e-7
         );
         assert_ulps_eq!(
-            wigner_9j([hu32!(0), hu32!(1), hu32!(1)], 
+            wigner_9j([hu32!(0), hu32!(1), hu32!(1)],
                       [hu32!(1), hu32!(1), hu32!(1)],
-                      [hu32!(1), hu32!(1), hu32!(1)]), 
+                      [hu32!(1), hu32!(1), hu32!(1)]),
             1. / 18.
         );
         assert_ulps_eq!(
-            wigner_9j([hu32!(1), hu32!(0), hu32!(1)], 
+            wigner_9j([hu32!(1), hu32!(0), hu32!(1)],
                       [hu32!(1), hu32!(1/2), hu32!(1/2)],
-                      [hu32!(1), hu32!(1/2), hu32!(1/2)]), 
+                      [hu32!(1), hu32!(1/2), hu32!(1/2)]),
             (1. / 3.) * (1f64 / 6.).sqrt()
         );
     }

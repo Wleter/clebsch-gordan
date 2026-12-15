@@ -43,11 +43,11 @@ macro_rules! impl_half_integers {
                         doubled,
                     }
                 }
-            
+
                 pub fn double_value(&self) -> $underlying {
                     self.doubled
                 }
-            
+
                 pub fn value(&self) -> f64 {
                     self.doubled as f64 / 2.
                 }
@@ -73,7 +73,7 @@ macro_rules! impl_half_integers {
                 }
             }
 
-            
+
             impl std::ops::Add for $name {
                 type Output = Self;
                 fn add(self, other: Self) -> Self {
@@ -162,7 +162,7 @@ impl From<i32> for HalfI32 {
 macro_rules! hi32 {
     // Case for whole numbers
     ($value:literal) => {
-        $crate::half_integer::HalfI32::from_doubled(2 * $value)
+        $crate::half_integer::HalfI32::from($value)
     };
     // Case for fractions like 5/2
     ($numerator:literal / 2) => {
@@ -174,7 +174,7 @@ macro_rules! hi32 {
 macro_rules! hu32 {
     // Case for whole numbers
     ($value:literal) => {
-        $crate::half_integer::HalfU32::from_doubled(2 * $value)
+        $crate::half_integer::HalfU32::from($value)
     };
     // Case for fractions like 5/2
     ($numerator:literal / 2) => {
@@ -195,7 +195,7 @@ impl<'de> serde::de::Visitor<'de> for HalfVisit {
 
     fn visit_f64<E>(self, v: f64) -> Result<Self::Value, E>
         where
-            E: serde::de::Error, 
+            E: serde::de::Error,
     {
         Ok(v)
     }
@@ -223,13 +223,13 @@ mod test {
     fn test_half_integers() {
         let spin = HalfU32::new(1.5);
         assert!(spin.double_value() == 3);
-        
+
         let spin: HalfU32 = 2.into();
         assert!(spin.double_value() == 4);
 
         let spin = HalfI32::new(1.5);
         assert!(spin.double_value() == 3);
-        
+
         let spin: HalfI32 = 2.into();
         assert!(spin.double_value() == 4);
 
@@ -257,14 +257,14 @@ mod test {
         let spin = HalfU32::new(1.5);
         let ser = serde_json::to_string(&spin).unwrap();
         assert_eq!(ser, format!("1.5"));
-        
+
         let deser: HalfU32 = serde_json::from_str(&ser).unwrap();
         assert_eq!(spin, deser);
 
         let spin = HalfI32::new(-1.0);
         let ser = serde_json::to_string(&spin).unwrap();
         assert_eq!(ser, format!("-1"));
-        
+
         let deser: HalfI32 = serde_json::from_str(&ser).unwrap();
         assert_eq!(spin, deser);
     }

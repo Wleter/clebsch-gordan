@@ -120,7 +120,7 @@ impl Primes {
     /// Create a new `Primes` instance. It is able to give any prime below 7919
     /// (1000-th prime) in O(1) time, and computes & cache higher values
     fn new() -> Primes {
-        return Primes {
+        Primes {
             extra_primes: RwLock::new(vec![7927]),
         }
     }
@@ -148,7 +148,7 @@ impl Primes {
                         return false;
                     }
                 }
-                return true;
+                true
             };
 
             let mut p = data.last().expect("empty prime table") + 2;
@@ -158,7 +158,7 @@ impl Primes {
             data.push(p);
         }
 
-        return *data.get(nth).expect("missing last prime");
+        *data.get(nth).expect("missing last prime")
     }
 }
 
@@ -174,7 +174,7 @@ struct PrimeIter {
 
 /// Get an iterator over prime numbers. This iterator have infinite size!
 fn primes() -> PrimeIter {
-    return PrimeIter { next: 0 }
+    PrimeIter { next: 0 }
 }
 
 impl std::iter::Iterator for PrimeIter {
@@ -183,7 +183,7 @@ impl std::iter::Iterator for PrimeIter {
     fn next(&mut self) -> Option<Self::Item> {
         let prime = PRIMES.get(self.next);
         self.next += 1;
-        return Some(prime);
+        Some(prime)
     }
 }
 
@@ -222,7 +222,7 @@ impl std::fmt::Debug for PrimeFactorization {
             }
         }
 
-        return write!(f, "{}", factors.join(" x "));
+        write!(f, "{}", factors.join(" x "))
     }
 }
 
@@ -334,7 +334,7 @@ impl PrimeFactorization {
             sign: self.sign,
             factors: self.factors.iter().map(|p| p >> 1).collect(),
         };
-        
+
         (s, r)
     }
 
@@ -373,7 +373,7 @@ impl std::ops::Mul for PrimeFactorization {
 
     fn mul(mut self, rhs: Self) -> Self::Output {
         self *= &rhs;
-        return self;
+        self
     }
 }
 
@@ -429,9 +429,9 @@ lazy_static::lazy_static! {
 /// Compute the factorial of the integer `n` as a prime factorization
 pub fn factorial(n: u32) -> PrimeFactorization {
     if (n as usize) < FACTORIAL_CACHE_SIZE {
-        return FACTORIAL_TABLE[n as usize].clone();
+        FACTORIAL_TABLE[n as usize].clone()
     } else {
-        return compute_factorial(n);
+        compute_factorial(n)
     }
 }
 
@@ -460,7 +460,7 @@ fn compute_factorial(n : u32) -> PrimeFactorization {
 
     PrimeFactorization {
         sign: 1,
-        factors: factors
+        factors
     }
 }
 
